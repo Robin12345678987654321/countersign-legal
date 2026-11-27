@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Countersign</title>
+<!--
+  Ziel der Buttons in den Konto-Mails (Anmeldelink, Bestätigung, Passwort,
+  Adresswechsel). Die Mail verlinkt nur auf countersign.eu; erst der Tipp hier
+  führt zur Supabase-Bestätigung, die danach die App öffnet. Bewusst ein Knopf
+  statt automatischer Weiterleitung: Link-Scanner der Mailanbieter rufen Links
+  auf und würden den Einmal-Link sonst verbrauchen.
+  Vorlagen: Hermes/projekte/pact/supabase/templates/auth/build.py
+-->
+<style>
+  :root { --ground:#F5F6F8; --card:#FFFFFF; --line:#E3E6EB; --ink:#121826; --muted:#5B6474; --brand:#1E3A5F; --on-brand:#FFFFFF; }
+  @media (prefers-color-scheme: dark) { :root { --ground:#0D1117; --card:#161B23; --line:#2A313D; --ink:#EEF1F5; --muted:#A3ACBA; --brand:#3F6FA8; } }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; background:var(--ground); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  main { width:100%; max-width:420px; }
+  .mark { font-size:14px; font-weight:700; letter-spacing:1.5px; color:var(--brand); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:28px 24px; }
+  h1 { font-size:20px; line-height:26px; font-weight:600; margin:0 0 12px; text-wrap:balance; }
+  p { font-size:15px; line-height:22px; color:var(--muted); margin:0 0 24px; }
+  a.button { display:block; text-align:center; background:var(--brand); color:var(--on-brand); text-decoration:none; font-size:16px; font-weight:600; padding:14px 22px; border-radius:10px; }
+  a.button:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+  .small { font-size:13px; line-height:19px; margin:20px 0 0; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <p class="mark">COUNTERSIGN</p>
+  <div class="card" id="ok" hidden>
+    <h1 id="title"></h1>
+    <p id="body"></p>
+    <a class="button" id="go" href="#"></a>
+    <p class="small" id="hint"></p>
+  </div>
+  <div class="card" id="bad" hidden>
+    <h1 id="badTitle"></h1>
+    <p id="badBody"></p>
+  </div>
+  <noscript><div class="card"><h1>Countersign</h1><p>Bitte JavaScript aktivieren, um fortzufahren. / Please enable JavaScript to continue.</p></div></noscript>
+</main>
+<script>
+(function () {
+  var VERIFY = 'https://poozmrfwsozzkckllmqv.supabase.co/auth/v1/verify';
+  var TYPES = ['magiclink', 'signup', 'recovery', 'email_change'];
+  var q = new URLSearchParams(location.search);
+  var token = q.get('token') || '';
+  var type = q.get('type') || '';
+  var redirect = q.get('redirect_to') || '';
+  var en = q.get('lang') === 'en' || (!q.get('lang') && !/^de\b/i.test(navigator.language || ''));
+  if (q.get('lang') === 'de') en = false;
+  document.documentElement.lang = en ? 'en' : 'de';
+
+  var T = {
+    magiclink: { de: ['Anmelden', 'Tippe auf den Knopf, um dich bei Countersign anzumelden. Die App öffnet sich danach von selbst.', 'Weiter zur App'],
+                 en: ['Sign in', 'Tap the button to sign in to Countersign. The app opens automatically afterwards.', 'Continue to the app'] },
+    signup:    { de: ['E-Mail-Adresse bestätigen', 'Tippe auf den Knopf, um deine Adresse zu bestätigen. Die App öffnet sich danach von selbst.', 'Adresse bestätigen'],
+                 en: ['Confirm your email', 'Tap the button to confirm your address. The app opens automatically afterwards.', 'Confirm email'] },
+    recovery:  { de: ['Neues Passwort', 'Tippe auf den Knopf. In der App legst du dann dein neues Passwort fest.', 'Weiter zur App'],
+                 en: ['New password', 'Tap the button. You will choose your new password in the app.', 'Continue to the app'] },
+    email_change: { de: ['Neue Adresse bestätigen', 'Tippe auf den Knopf, um die Änderung deiner E-Mail-Adresse zu bestätigen.', 'Änderung bestätigen'],
+                    en: ['Confirm new email', 'Tap the button to confirm the change of your email address.', 'Confirm change'] }
+  };
+  var hint = en ? 'Open this page on the device where you use Countersign.'
+               : 'Öffne diese Seite auf dem Gerät, auf dem du Countersign nutzt.';
+
+  function $(id) { return document.getElementById(id); }
+  if (!/^[A-Za-z0-9_-]{10,200}$/.test(token) || TYPES.indexOf(type) < 0) {
+    $('badTitle').textContent = en ? 'This link is incomplete' : 'Dieser Link ist unvollständig';
+    $('badBody').textContent = en ? 'Please open the button in the email again, or request a new link in the app.'
+                                  : 'Öffne den Knopf in der E-Mail bitte noch einmal oder fordere in der App einen neuen Link an.';
+    $('bad').hidden = false;
+    return;
+  }
+  var t = T[type][en ? 'en' : 'de'];
+  var url = VERIFY + '?token=' + encodeURIComponent(token) + '&type=' + encodeURIComponent(type)
+          + (redirect ? '&redirect_to=' + encodeURIComponent(redirect) : '');
+  $('title').textContent = t[0];
+  $('body').textContent = t[1];
+  $('go').textContent = t[2];
+  $('go').href = url;
+  $('hint').textContent = hint;
+  $('ok').hidden = false;
+  // Token nicht in Verlauf/Lesezeichen stehen lassen.
+  history.replaceState(null, '', location.pathname);
+})();
+</script>
+</body>
+</html>
