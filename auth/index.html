@@ -53,6 +53,19 @@
   var token = q.get('token') || '';
   var type = q.get('type') || '';
   var redirect = q.get('redirect_to') || '';
+  // Bevorzugt: die unveränderte Supabase-Bestätigungs-URL ({{ .ConfirmationURL }}).
+  // Nur sie trägt den PKCE-Präfix am Token; mit {{ .TokenHash }} allein schickt
+  // Supabase die App-Rückkehr im alten Fragment-Format, das die App verwirft
+  // (2026-11-27: Passwort-Reset landete wieder auf „Reset anfordern").
+  var direct = null;
+  try {
+    var u = new URL(q.get('u') || '');
+    if (u.origin + u.pathname === VERIFY && TYPES.indexOf(u.searchParams.get('type')) >= 0) {
+      direct = u.href;
+      type = u.searchParams.get('type');
+      token = u.searchParams.get('token') || '';
+    }
+  } catch (e) { /* kein u-Parameter: altes Format */ }
   var en = q.get('lang') === 'en' || (!q.get('lang') && !/^de\b/i.test(navigator.language || ''));
   if (q.get('lang') === 'de') en = false;
   document.documentElement.lang = en ? 'en' : 'de';
@@ -79,8 +92,8 @@
     return;
   }
   var t = T[type][en ? 'en' : 'de'];
-  var url = VERIFY + '?token=' + encodeURIComponent(token) + '&type=' + encodeURIComponent(type)
-          + (redirect ? '&redirect_to=' + encodeURIComponent(redirect) : '');
+  var url = direct || (VERIFY + '?token=' + encodeURIComponent(token) + '&type=' + encodeURIComponent(type)
+          + (redirect ? '&redirect_to=' + encodeURIComponent(redirect) : ''));
   $('title').textContent = t[0];
   $('body').textContent = t[1];
   $('go').textContent = t[2];
