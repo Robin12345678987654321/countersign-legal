@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Einladung zu einem Pact · Countersign</title>
+<meta property="og:title" content="Einladung zu einem Pact">
+<meta property="og:description" content="Öffnen und in Countersign unterschreiben.">
+<!--
+  Ziel des Links in Einladungen (src/domain/invite.ts, inviteWebLink). Messenger
+  machen nur https antippbar, nicht pact://. Der Code steht im Fragment (#…) und
+  verlässt den Browser nie. Kein automatischer Sprung in die App: ohne
+  installierte App zeigt Safari sonst nur eine Fehlermeldung.
+  Nach dem Launch: APP_URL mit dem App-Store-Link füllen.
+-->
+<style>
+  :root { --ground:#F3F3F0; --card:#FFFFFF; --alt:#ECECE8; --line:#E2E2DD; --ink:#17191C; --muted:#5E6168; --brand:#2050C8; --on-brand:#FFFFFF; --link:#2050C8; }
+  @media (prefers-color-scheme: dark) { :root { --ground:#0F1012; --card:#17191C; --alt:#202226; --line:#2A2D32; --ink:#F1F1EE; --muted:#A6A9AF; --brand:#3B68DC; --link:#8FAEF5; } }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; background:var(--ground); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  main { width:100%; max-width:420px; }
+  .mark { font-size:15px; font-weight:700; margin:0 0 16px 4px; }
+  .card { background:var(--card); border-radius:24px; padding:28px 24px; }
+  h1 { font-size:26px; line-height:32px; letter-spacing:-.5px; margin:0 0 8px; text-wrap:balance; }
+  h2 { font-size:15px; line-height:22px; margin:0 0 4px; }
+  p { font-size:15px; line-height:22px; color:var(--muted); margin:0; }
+  .button { display:block; width:100%; text-align:center; font-family:inherit; font-size:16px; font-weight:600; padding:16px 20px; border-radius:16px; border:0; cursor:pointer; text-decoration:none; }
+  .primary { background:var(--brand); color:var(--on-brand); margin:24px 0 0; }
+  .plain { background:var(--alt); color:var(--ink); margin:12px 0 0; padding:13px 20px; font-size:15px; }
+  :focus-visible { outline:3px solid var(--link); outline-offset:2px; }
+  .more { border-top:1px solid var(--line); margin:24px 0 0; padding:20px 0 0; }
+  code { display:block; margin:12px 0 0; font:500 13px/20px ui-monospace,Menlo,monospace; color:var(--ink); overflow-wrap:anywhere; }
+  a { color:var(--link); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <p class="mark">Countersign</p>
+  <div class="card" id="ok" hidden>
+    <h1 id="title"></h1>
+    <p id="body"></p>
+    <a class="button primary" id="go" href="#"></a>
+    <div class="more">
+      <h2 id="noTitle"></h2>
+      <p id="noBody"></p>
+      <code id="code"></code>
+      <button class="button plain" id="copy" type="button"></button>
+    </div>
+  </div>
+  <div class="card" id="bad" hidden>
+    <h1 id="badTitle"></h1>
+    <p id="badBody"></p>
+  </div>
+  <noscript><div class="card"><h1>Countersign</h1><p>Bitte JavaScript aktivieren, um fortzufahren. / Please enable JavaScript to continue.</p></div></noscript>
+</main>
+<script>
+(function () {
+  var APP_URL = '';
+  var en = !/^de\b/i.test(navigator.language || '');
+  function $(id) { return document.getElementById(id); }
+  function show() {
+    document.documentElement.lang = en ? 'en' : 'de';
+    var match = /^#([a-f0-9]{48})$/i.exec(location.hash);
+    $('ok').hidden = !match;
+    $('bad').hidden = !!match;
+    if (!match) {
+      $('badTitle').textContent = en ? 'This link is incomplete' : 'Dieser Link ist unvollständig';
+      $('badBody').textContent = en ? 'Ask your friend to send the invitation again.' : 'Bitte deinen Freund, die Einladung noch einmal zu schicken.';
+      return;
+    }
+    var token = match[1].toLowerCase();
+    $('title').textContent = en ? 'You are invited to a pact' : 'Du bist zu einem Pact eingeladen';
+    $('body').textContent = en ? 'Countersign shows you what you are agreeing to. You only sign after that.' : 'In Countersign siehst du, worum es geht. Unterschreiben kannst du danach.';
+    $('go').textContent = en ? 'Open in Countersign' : 'In Countersign öffnen';
+    $('go').href = 'pact://invite/' + token;
+    $('noTitle').textContent = en ? 'No Countersign yet?' : 'Noch kein Countersign?';
+    var before = en ? 'Install the app' : 'Installiere die App';
+    $('noBody').textContent = '';
+    if (APP_URL) {
+      var a = document.createElement('a'); a.href = APP_URL; a.textContent = before; $('noBody').appendChild(a);
+    } else {
+      $('noBody').appendChild(document.createTextNode(before));
+    }
+    $('noBody').appendChild(document.createTextNode(en
+      ? ', then open this page again. Or paste the code under “I have an invitation”.'
+      : ' und öffne diese Seite danach noch einmal. Oder füge den Code unter „Ich habe eine Einladung“ ein.'));
+    $('code').textContent = token;
+    var label = en ? 'Copy code' : 'Code kopieren';
+    $('copy').textContent = label;
+    $('copy').onclick = function () {
+      var done = function (ok) {
+        $('copy').textContent = ok ? (en ? 'Copied' : 'Kopiert') : (en ? 'Please select the code above' : 'Bitte den Code oben markieren');
+        setTimeout(function () { $('copy').textContent = label; }, 2000);
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(token).then(function () { done(true); }, function () { done(false); });
+      else done(false);
+    };
+  }
+  window.addEventListener('hashchange', show);
+  show();
+})();
+</script>
+</body>
+</html>
