@@ -15,16 +15,17 @@
   Vorlagen: Hermes/projekte/pact/supabase/templates/auth/build.py
 -->
 <style>
-  :root { --ground:#F5F6F8; --card:#FFFFFF; --line:#E3E6EB; --ink:#121826; --muted:#5B6474; --brand:#1E3A5F; --on-brand:#FFFFFF; }
-  @media (prefers-color-scheme: dark) { :root { --ground:#0D1117; --card:#161B23; --line:#2A313D; --ink:#EEF1F5; --muted:#A3ACBA; --brand:#3F6FA8; } }
+  :root { --ground:#F3F3F0; --card:#FFFFFF; --ink:#17191C; --muted:#5E6168; --brand:#2050C8; --on-brand:#FFFFFF; }
+  @media (prefers-color-scheme: dark) { :root { --ground:#0F1012; --card:#17191C; --ink:#F1F1EE; --muted:#A6A9AF; --brand:#3B68DC; } }
   * { box-sizing: border-box; }
   body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; background:var(--ground); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
   main { width:100%; max-width:420px; }
-  .mark { font-size:14px; font-weight:700; letter-spacing:1.5px; color:var(--brand); margin:0 0 20px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:28px 24px; }
-  h1 { font-size:20px; line-height:26px; font-weight:600; margin:0 0 12px; text-wrap:balance; }
+  .mark { font-size:15px; font-weight:700; color:var(--ink); margin:0 0 16px 4px; }
+  .card { background:var(--card); border-radius:24px; padding:28px 24px; }
+  h1 { font-size:26px; line-height:32px; letter-spacing:-.5px; margin:0 0 8px; text-wrap:balance; }
   p { font-size:15px; line-height:22px; color:var(--muted); margin:0 0 24px; }
-  a.button { display:block; text-align:center; background:var(--brand); color:var(--on-brand); text-decoration:none; font-size:16px; font-weight:600; padding:14px 22px; border-radius:10px; }
+  #badBody { margin:0; }
+  a.button { display:block; text-align:center; background:var(--brand); color:var(--on-brand); text-decoration:none; font-size:16px; font-weight:600; padding:16px 20px; border-radius:16px; }
   a.button:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
   .small { font-size:13px; line-height:19px; margin:20px 0 0; }
   [hidden] { display:none !important; }
@@ -32,7 +33,7 @@
 </head>
 <body>
 <main>
-  <p class="mark">COUNTERSIGN</p>
+  <p class="mark">Countersign</p>
   <div class="card" id="ok" hidden>
     <h1 id="title"></h1>
     <p id="body"></p>
